@@ -54,7 +54,8 @@
         "disk_total_gb": 40,
         "disk_used_gb": 12,
         "uptime_s": 3600,
-        "virt": "kvm"
+        "virt": "kvm",
+        "established_tcp": null
       }
     }
   }
