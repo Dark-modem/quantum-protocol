@@ -94,7 +94,10 @@ type ResourceReport struct {
 // ESTABLISHED state on tunnel service ports, sampled on one side of
 // the link. It counts only those ports, never all host connections.
 type EstablishedTCP struct {
-	Side      string               `json:"side"` // "iran" | "foreign"
+	// Side is left empty by the agent, which does not authoritatively
+	// know its side; the panel fills it ("iran" | "foreign") from the
+	// agent's server link before persisting or displaying the report.
+	Side      string               `json:"side"` // "" from agent; panel fills "iran" | "foreign"
 	SampledAt int64                `json:"sampled_at"`
 	Ports     []EstablishedTCPPort `json:"ports"`
 }
