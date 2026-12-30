@@ -83,6 +83,30 @@ type ResourceReport struct {
 	UptimeS     uint64       `json:"uptime_s"`
 	Virt        string       `json:"virt,omitempty"` // systemd-detect-virt
 	Listening   []ListenPort `json:"listening,omitempty"`
+	// EstablishedTCP counts established TCP connections on tunnel
+	// service ports only. Nil means the source was absent or errored
+	// (unknown), which is not the same as a measured zero; that is
+	// why there is no omitempty — nil must stay visible as null.
+	EstablishedTCP *EstablishedTCP `json:"established_tcp"`
+}
+
+// EstablishedTCP is a point-in-time count of TCP connections in the
+// ESTABLISHED state on tunnel service ports, sampled on one side of
+// the link. It counts only those ports, never all host connections.
+type EstablishedTCP struct {
+	// Side is left empty by the agent, which does not authoritatively
+	// know its side; the panel fills it ("iran" | "foreign") from the
+	// agent's server link before persisting or displaying the report.
+	Side      string               `json:"side"` // "" from agent; panel fills "iran" | "foreign"
+	SampledAt int64                `json:"sampled_at"`
+	Ports     []EstablishedTCPPort `json:"ports"`
+}
+
+// EstablishedTCPPort is the established-TCP count for one tunnel
+// service port. A zero Count is a real measured zero.
+type EstablishedTCPPort struct {
+	Port  int `json:"port"`
+	Count int `json:"count"`
 }
 
 // ListenPort is one listening socket with an ownership hint.
