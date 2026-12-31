@@ -1,0 +1,35 @@
+{
+  "contract_version": 1,
+  "title": "Core capability negotiation between panel and agent",
+  "flow": [
+    "agent announces capability document on enroll and on change",
+    "panel validates version and intersects with its known cores/methods",
+    "panel only requests core/method pairs the agent announced and panel allows",
+    "incompatible requests are rejected with a typed reason, never silently downgraded"
+  ],
+  "capability_document": {
+    "required": ["protocol_version", "agent_label", "arch", "cores"],
+    "protocol_version": {"type": "integer", "supported": [1]},
+    "arch": ["linux-amd64", "linux-arm64"],
+    "core_entry": {
+      "required": ["core", "core_version", "methods", "flags"],
+      "flags": ["needs_privilege", "privilege_available", "needs_port", "can_enable"],
+      "method_entry": {"required": ["method_id", "method"]}
+    }
+  },
+  "rejection_reasons": [
+    "protocol_version_unsupported",
+    "core_unknown",
+    "method_unknown",
+    "arch_unsupported",
+    "privilege_unavailable",
+    "can_enable_false"
+  ],
+  "rules": [
+    "unknown protocol_version is rejected, not guessed",
+    "method_id/method must match the core catalog (quantum-cores methods.json)",
+    "can_enable:false cores are catalog-visible only until roadmap turn + lab verification",
+    "no secrets, tokens, or raw IPs in capability documents; labels only",
+    "negotiation result is recorded with observed_at and source"
+  ]
+}
